@@ -2279,7 +2279,12 @@ def convert(  # noqa: C901
             # uses video_frame_interval, and scene-change auto-calibrates its
             # prominence threshold when neither --video-prominence nor
             # --video-cuts-per-minute is given (see _auto_prominence).
-            video_pipeline_options = VideoPipelineOptions()
+            video_pipeline_options = VideoPipelineOptions(
+                accelerator_options=AcceleratorOptions(
+                    device=device, num_threads=num_threads
+                ),
+                artifacts_path=artifacts_path,
+            )
             video_pipeline_options.enable_diarization = video_diarization
             video_pipeline_options.keep_media = keep_media
             video_pipeline_options.document_timeout = document_timeout

@@ -796,6 +796,38 @@ def test_cli_convert_media_transcribes_slide_media(
     assert ("--asr-model has no effect" in caplog.text) is not convert_media
 
 
+@pytest.mark.parametrize("pipeline", ["asr", "standard"])
+def test_cli_video_options(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pipeline: str
+) -> None:
+    source = tmp_path / "clip.mp4"
+    source.write_bytes(b"video")
+    models = tmp_path / "models"
+    models.mkdir()
+    result, captured = _invoke_cli_with_fake_converter(
+        monkeypatch,
+        [
+            str(source),
+            "--pipeline",
+            pipeline,
+            "--device",
+            "cpu",
+            "--num-threads",
+            "2",
+            "--artifacts-path",
+            str(models),
+            "--output",
+            str(tmp_path),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    options = captured["format_options"][InputFormat.VIDEO].pipeline_options
+    assert options.accelerator_options.device == AcceleratorDevice.CPU
+    assert options.accelerator_options.num_threads == 2
+    assert options.artifacts_path == models
+
+
 def test_cli_asr_pipeline_accepts_only_audio_and_video(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
