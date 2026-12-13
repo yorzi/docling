@@ -633,6 +633,32 @@ def _invoke_cli_with_fake_converter(
     return runner.invoke(app, args), captured
 
 
+@pytest.mark.parametrize(
+    "selection", [["--pipeline", "vlm"], ["--vlm-model", "surya_ocr2_5"]]
+)
+def test_cli_vlm_document_timeout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, selection: list[str]
+) -> None:
+    source = tmp_path / "page.png"
+    source.write_bytes(PNG_BYTES)
+    result, captured = _invoke_cli_with_fake_converter(
+        monkeypatch,
+        [
+            str(source),
+            *selection,
+            "--document-timeout",
+            "12.5",
+            "--output",
+            str(tmp_path),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    for fmt in (InputFormat.PDF, InputFormat.IMAGE):
+        options = captured["format_options"][fmt].pipeline_options
+        assert options.document_timeout == 12.5
+
+
 def test_cli_vlm_model_selects_vlm_pipeline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

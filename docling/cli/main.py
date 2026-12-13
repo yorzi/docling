@@ -2142,6 +2142,7 @@ def convert(  # noqa: C901
 
         elif pipeline == ProcessingPipeline.VLM:
             pipeline_options = VlmPipelineOptions(
+                document_timeout=document_timeout,
                 accelerator_options=accelerator_options,
                 enable_remote_services=enable_remote_services,
                 do_picture_classification=enrich_picture_classes,
